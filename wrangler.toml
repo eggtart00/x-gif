@@ -1,14 +1,14 @@
-name = "x-gif"
+name = "gif"
 main = "src/index.js"
 compatibility_date = "2026-01-01"
+
+# 自定义域名
+routes = [
+  { pattern = "gif.hackimi.cn", custom_domain = true }
+]
 
 # 静态前端（public/）由 Workers Static Assets 托管：
 # 命中静态文件的请求直接返回文件，其余请求（/api/*）交给 Worker。
 [assets]
 directory = "./public"
 binding = "ASSETS"
-
-# 可选：绑定自定义域名
-# routes = [
-#   { pattern = "gif.example.com", custom_domain = true }
-# ]

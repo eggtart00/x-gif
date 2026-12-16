@@ -57,10 +57,10 @@ npx wrangler login     # 首次需要登录 Cloudflare 账号（或设置 CLOUDF
 npm run deploy         # 等价于 wrangler deploy
 ```
 
-部署完成后终端会输出访问地址，例如 `https://x-gif.<你的子域>.workers.dev`，打开即可使用。
+部署完成后终端会输出访问地址，本项目已绑定自定义域名与自定义 Worker 名：`https://gif.hackimi.cn`（Worker 名 `gif`）。
 
+- `wrangler.toml` 中的 `name = "gif"` 和 `routes`（`gif.hackimi.cn`，`custom_domain = true`）已配置好，重新执行 `npm run deploy` 即可更新线上。
 - `wrangler.toml` 中的 `[assets] directory = "./public"` 会由 Workers Static Assets 托管前端；命中静态文件的请求直接返回文件，`/api/*` 交给 Worker。
-- 想改 Worker 名字/自定义域名：修改 `wrangler.toml` 里的 `name` 或取消注释 `routes`。
 - 想用 **Workers Builds**（连接 Git 仓库自动部署）：构建命令留空，部署命令填 `npx wrangler deploy`。
 - 免费套餐即可运行（解析推文与转发下载几乎不消耗 CPU 时间）。
 

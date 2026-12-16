@@ -77,30 +77,12 @@ function routeFromPath() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const store = {
-  get(key) {
-    try {
-      return localStorage.getItem(key) || "";
-    } catch {
-      return "";
-    }
-  },
-  set(key, value) {
-    try {
-      localStorage.setItem(key, value);
-    } catch {}
-  },
-};
-
 /* ------------------------------------------------------------------ */
-/* API base resolution (same-origin Worker vs. static hosting)         */
+/* API (same-origin Cloudflare Worker)                                 */
 /* ------------------------------------------------------------------ */
 
-const metaApi = ($('meta[name="xgif-api"]')?.getAttribute("content") || "").trim().replace(/\/+$/, "");
-let apiBase = (store.get("xgif-api") || metaApi).replace(/\/+$/, "");
-
-const apiUrl = (path) => `${apiBase}${path}`;
-const absUrl = (path) => new URL(apiUrl(path), location.href).href;
+const apiUrl = (path) => path;
+const absUrl = (path) => new URL(path, location.href).href;
 
 function downloadPath(u, name, inline) {
   return `/api/download?u=${encodeURIComponent(u)}&name=${encodeURIComponent(name)}${inline ? "&inline=1" : ""}`;
@@ -155,16 +137,12 @@ const els = {
   input: $("#urlInput"),
   clearBtn: $("#clearBtn"),
   submit: $("#submitBtn"),
-  banner: $("#apiBanner"),
-  bannerInput: $("#apiBaseInput"),
-  bannerSave: $("#apiSaveBtn"),
-  bannerMsg: $("#apiBannerMsg"),
   status: $("#status"),
   result: $("#result"),
 };
 
 /* ------------------------------------------------------------------ */
-/* status & banner                                                     */
+/* status                                                              */
 /* ------------------------------------------------------------------ */
 
 function setStatus(kind, text) {
@@ -181,76 +159,8 @@ function setStatus(kind, text) {
   box.append(el("span", { text }));
 }
 
-function showBanner(message) {
-  els.banner.hidden = false;
-  if (els.bannerInput.value.trim() === "") els.bannerInput.value = apiBase || "";
-  if (message) {
-    els.bannerMsg.hidden = false;
-    els.bannerMsg.textContent = message;
-  } else {
-    els.bannerMsg.hidden = true;
-    els.bannerMsg.textContent = "";
-  }
-}
-
-function hideBanner() {
-  els.banner.hidden = true;
-  els.bannerMsg.hidden = true;
-}
-
 function syncClear() {
   if (els.clearBtn) els.clearBtn.hidden = !els.input.value;
-}
-
-const isStaticHost =
-  location.protocol === "file:" ||
-  /\.(github|gitlab)\.io$/i.test(location.hostname) ||
-  /\.(pages\.dev|netlify\.app|vercel\.app|surge\.sh)$/i.test(location.hostname);
-
-async function pingHealth() {
-  if (!apiBase && isStaticHost) return false;
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 6000);
-    const res = await fetch(apiUrl("/api/health"), { signal: ctrl.signal, cache: "no-store" });
-    clearTimeout(timer);
-    if (!res.ok) return false;
-    const data = await res.json();
-    return data && data.ok === true;
-  } catch {
-    return false;
-  }
-}
-
-async function saveApiBase() {
-  let v = els.bannerInput.value.trim().replace(/\/+$/, "");
-  if (!v) {
-    showBanner("请先填写 Worker 地址");
-    return;
-  }
-  if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
-  try {
-    const u = new URL(v);
-    if (!u.hostname) throw new Error("bad host");
-    v = u.origin + (u.pathname === "/" ? "" : u.pathname.replace(/\/+$/, ""));
-  } catch {
-    showBanner("地址格式不正确，例如 https://x-gif.xxx.workers.dev");
-    return;
-  }
-  apiBase = v;
-  store.set("xgif-api", v);
-
-  els.bannerSave.disabled = true;
-  const ok = await pingHealth();
-  els.bannerSave.disabled = false;
-
-  if (!ok) {
-    showBanner("连接失败：请确认 Worker 已部署、地址可以访问（不要带 /api 等路径）");
-    return;
-  }
-  hideBanner();
-  const pending = els.input.value.trim();
-  if (pending) analyze(pending);
 }
 
 /* ------------------------------------------------------------------ */
@@ -650,13 +560,6 @@ async function analyze(raw) {
   const ref = parseTweetRef(input);
   const tweetInput = toTweetInput(ref, input);
 
-  if (!els.banner.hidden) {
-    setStatus("error", "请先在上方填写后端（Worker）地址并保存");
-    els.banner.scrollIntoView({ behavior: "smooth", block: "center" });
-    els.bannerInput.focus({ preventScroll: true });
-    return;
-  }
-
   els.input.value = tweetInput;
   syncClear();
   analyzing = true;
@@ -708,7 +611,7 @@ async function analyze(raw) {
 /* boot                                                                */
 /* ------------------------------------------------------------------ */
 
-async function init() {
+function init() {
   els.form.addEventListener("submit", (e) => {
     e.preventDefault();
     analyze(els.input.value);
@@ -730,15 +633,6 @@ async function init() {
   });
   syncClear();
 
-  els.bannerSave.addEventListener("click", saveApiBase);
-  els.bannerInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      saveApiBase();
-    }
-  });
-  els.bannerInput.value = apiBase || "";
-
   const params = new URLSearchParams(location.search);
   let q = params.get("url") || "";
   if (!q) {
@@ -750,14 +644,8 @@ async function init() {
   }
   if (q) els.input.value = q;
   syncClear();
+  if (q) analyze(q);
 
-  const healthy = await pingHealth();
-  if (!healthy) {
-    showBanner();
-  } else {
-    hideBanner();
-    if (q) analyze(q);
-  }
   if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     try {
       els.input.focus({ preventScroll: true });

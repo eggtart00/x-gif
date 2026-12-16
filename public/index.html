@@ -7,12 +7,6 @@
   <meta name="description" content="粘贴 X（Twitter）推文链接，下载原始 GIF / 视频 MP4，或在浏览器内转成 GIF。">
   <!-- 确保在 /用户名/推文ID 干净路径下，相对资源仍从站点根路径加载 -->
   <base href="/">
-  <!--
-    如把静态前端单独托管在其他地方，可把下面的 content 改成已部署的 Worker 地址，
-    例如：<meta name="xgif-api" content="https://x-gif.你的子域.workers.dev">
-    也可以不改，首次打开页面时在页面里填写并保存（保存在浏览器 localStorage）。
-  -->
-  <meta name="xgif-api" content="">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='6' fill='%23000' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M32 14v30m0 0L21 33m11 11l11-11M16 52h32' stroke='%23fff' stroke-width='3' stroke-linecap='square' fill='none'/%3E%3C/svg%3E">
   <link rel="preload" href="./fonts/D-DIN.woff" as="font" type="font/woff" crossorigin>
@@ -55,22 +49,6 @@
             </div>
             <button id="submitBtn" class="btn primary submit" type="submit">解析</button>
           </form>
-
-          <section id="apiBanner" class="banner" hidden>
-            <h2 class="banner-title">需要先连接后端</h2>
-            <p class="banner-text">当前页面托管在静态站点，请填写已部署的 Cloudflare Worker 地址。保存后会记住在这台浏览器里。</p>
-            <div class="banner-row">
-              <div class="input-shell input-shell-sm">
-                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9"/>
-                  <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
-                </svg>
-                <input id="apiBaseInput" type="url" inputmode="url" placeholder="https://x-gif.你的子域.workers.dev" spellcheck="false" autocapitalize="off" aria-label="Worker 地址">
-              </div>
-              <button id="apiSaveBtn" class="btn primary" type="button">保存</button>
-            </div>
-            <p id="apiBannerMsg" class="banner-msg" hidden></p>
-          </section>
         </div>
       </section>
 
