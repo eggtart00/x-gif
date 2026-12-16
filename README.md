@@ -20,6 +20,8 @@
 
 UI 按 `DESIGN.md`（SpaceX 设计语言）实现：纯黑画布、白色大写 D-DIN 展示字体、细线分隔（hairline）、幽灵描边胶囊按钮，不使用任何强调色、阴影或渐变。D-DIN 字体文件（`public/fonts/`）已本地自托管，无需外网请求。
 
+界面自动适配系统深浅色主题（`prefers-color-scheme`）：深色为纯黑底白字，浅色为纯白底黑字，`theme-color` 与 favicon（Simple Icons 的 X 图标，来自 `https://cdn.simpleicons.org/x`）也会随主题自动切换。
+
 分享链接的封面由 `design/link-cover.html` 渲染为 `public/og-cover.png`（1200×630，纯黑底 D-DIN 大字 + 输入框示意），并通过 `index.html` 的 Open Graph / Twitter Card meta 指向 `https://gif.hackimi.cn/og-cover.png`。
 
 ## 目录结构

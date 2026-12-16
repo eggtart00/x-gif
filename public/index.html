@@ -24,8 +24,12 @@
   <meta name="twitter:image:alt" content="X GIF DOWNLOADER — 下载 X 上的 GIF / 视频原始 MP4，或在线转为 GIF">
   <!-- 确保在 /用户名/推文ID 干净路径下，相对资源仍从站点根路径加载 -->
   <base href="/">
-  <meta name="theme-color" content="#000000">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='6' fill='%23000' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M32 14v30m0 0L21 33m11 11l11-11M16 52h32' stroke='%23fff' stroke-width='3' stroke-linecap='square' fill='none'/%3E%3C/svg%3E">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <!-- Favicon: Simple Icons X，根据深浅色主题切换黑/白 -->
+  <link rel="icon" type="image/svg+xml" href="https://cdn.simpleicons.org/x/000000" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="https://cdn.simpleicons.org/x/ffffff" media="(prefers-color-scheme: dark)">
   <link rel="preload" href="./fonts/D-DIN.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./fonts/D-DIN-Bold.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="./style.css">
