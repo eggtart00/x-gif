@@ -20,6 +20,8 @@
 
 UI 按 `DESIGN.md`（SpaceX 设计语言）实现：纯黑画布、白色大写 D-DIN 展示字体、细线分隔（hairline）、幽灵描边胶囊按钮，不使用任何强调色、阴影或渐变。D-DIN 字体文件（`public/fonts/`）已本地自托管，无需外网请求。
 
+分享链接的封面由 `design/link-cover.html` 渲染为 `public/og-cover.png`（1200×630，纯黑底 D-DIN 大字 + 输入框示意），并通过 `index.html` 的 Open Graph / Twitter Card meta 指向 `https://gif.hackimi.cn/og-cover.png`。
+
 ## 目录结构
 
 ```
@@ -30,7 +32,10 @@ x-gif/
 │   ├── style.css
 │   ├── app.js                # 交互逻辑
 │   ├── gif.js                # GIF89a 编码器 + 视频转 GIF
+│   ├── og-cover.png          # 链接预览封面（1200×630）
 │   └── fonts/                # D-DIN / D-DIN-Bold（自托管 woff）
+├── design/
+│   └── link-cover.html       # 链接封面 HTML 源文件
 ├── scripts/dev.mjs           # 本地开发服务器（静态文件 + 直接复用 Worker 的 fetch 处理函数）
 ├── DESIGN.md                 # 设计规范（getdesign spacex）
 ├── wrangler.toml

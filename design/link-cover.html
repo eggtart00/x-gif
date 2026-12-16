@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>X GIF 下载器 · Link Cover</title>
+  <style>
+    @font-face {
+      font-family: "D-DIN";
+      src: url("../public/fonts/D-DIN.woff") format("woff");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "D-DIN";
+      src: url("../public/fonts/D-DIN-Bold.woff") format("woff");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 1200px;
+      height: 630px;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
+    body {
+      color: #fff;
+      font-family: "D-DIN", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+    .cover {
+      display: flex;
+      flex-direction: column;
+      width: 1200px;
+      height: 630px;
+      padding: 0 72px 54px;
+      background: #000;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: none;
+      height: 86px;
+      border-bottom: 1px solid #2e2e33;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+    .brand svg { width: 22px; height: 22px; }
+    .domain {
+      color: #8a8a92;
+      font-size: 18px;
+      letter-spacing: 1.8px;
+    }
+    .hero {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4px 0 12px;
+    }
+    .display {
+      margin: 0;
+      font-size: 166px;
+      font-weight: 700;
+      line-height: 0.86;
+      letter-spacing: 2.6px;
+      text-transform: uppercase;
+    }
+    .lead {
+      margin: 30px 0 0;
+      color: #a7a7ae;
+      font-family: "PingFang SC", "D-DIN", "Helvetica Neue", Arial, sans-serif;
+      font-size: 23px;
+      letter-spacing: 0.5px;
+    }
+    .action {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: none;
+    }
+    .shell {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      max-width: 716px;
+      height: 70px;
+      padding: 0 28px;
+      background: #0b0b0d;
+      border: 1px solid #3a3a40;
+      border-radius: 35px;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.055);
+    }
+    .shell svg {
+      flex: none;
+      width: 24px;
+      height: 24px;
+      color: #8a8a92;
+    }
+    .path {
+      color: #f0f0f3;
+      font-size: 25px;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      height: 70px;
+      padding: 0 44px;
+      background: #fff;
+      border-radius: 35px;
+      color: #000;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <path d="M12 3v13m0 0l-5-5m5 5l5-5M5 20h14"/>
+        </svg>
+        <span>X—GIF</span>
+      </div>
+      <div class="domain">gif.hackimi.cn</div>
+    </header>
+
+    <main class="hero">
+      <h1 class="display">X GIF<br>DOWNLOADER</h1>
+      <p class="lead">粘贴 X（Twitter）推文链接，下载原始 GIF / 视频 MP4，或在浏览器内转为 GIF。</p>
+    </main>
+
+    <div class="action">
+      <div class="shell">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span class="path">/NASA/2132163081526493577</span>
+      </div>
+      <div class="btn">解析</div>
+    </div>
+  </div>
+</body>
+</html>
