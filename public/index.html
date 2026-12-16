@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>X GIF 下载器</title>
   <meta name="description" content="粘贴 X（Twitter）推文链接，下载原始 GIF / 视频 MP4，或在浏览器内转成 GIF。">
-  <!-- GitHub Pages 项目站点会在部署工作流中自动改成 /<仓库名>/ -->
+  <!-- 确保在 /用户名/推文ID 干净路径下，相对资源仍从站点根路径加载 -->
   <base href="/">
   <!--
-    GitHub Pages 等静态托管时，把下面的 content 改成你的 Cloudflare Worker 地址，例如：
-    <meta name="xgif-api" content="https://x-gif.你的子域.workers.dev">
+    如把静态前端单独托管在其他地方，可把下面的 content 改成已部署的 Worker 地址，
+    例如：<meta name="xgif-api" content="https://x-gif.你的子域.workers.dev">
     也可以不改，首次打开页面时在页面里填写并保存（保存在浏览器 localStorage）。
   -->
   <meta name="xgif-api" content="">

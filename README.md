@@ -2,7 +2,7 @@
 
 粘贴一条 X（Twitter）推文链接，解析并下载其中的 **GIF / 视频原始 MP4**，还可以直接在浏览器里把视频转成真正的 **GIF**（无需上传到服务器）。
 
-后端是一个零依赖的 Cloudflare Worker，前端是纯静态页面 —— 可以部署到 **Cloudflare Workers**（单条命令，前后端一起）或 **GitHub Pages**（静态前端 + 已部署的 Worker 作为后端）。
+后端是一个零依赖的 Cloudflare Worker，前端是纯静态页面 —— 前后端一起部署到 **Cloudflare Workers** 即可使用。
 
 ## 功能
 
@@ -25,15 +25,13 @@ UI 按 `DESIGN.md`（SpaceX 设计语言）实现：纯黑画布、白色大写 
 ```
 x-gif/
 ├── src/index.js              # Cloudflare Worker：解析推文 + 代理下载（纯 Web 标准 API，零依赖）
-├── public/                   # 静态前端（Worker 静态资源托管 / GitHub Pages 共用）
+├── public/                   # 静态前端（由 Workers Static Assets 托管）
 │   ├── index.html
 │   ├── style.css
 │   ├── app.js                # 交互逻辑
 │   ├── gif.js                # GIF89a 编码器 + 视频转 GIF
-│   ├── 404.html              # GitHub Pages clean URL 回退
 │   └── fonts/                # D-DIN / D-DIN-Bold（自托管 woff）
 ├── scripts/dev.mjs           # 本地开发服务器（静态文件 + 直接复用 Worker 的 fetch 处理函数）
-├── .github/workflows/deploy-pages.yml  # 自动部署前端到 GitHub Pages
 ├── DESIGN.md                 # 设计规范（getdesign spacex）
 ├── wrangler.toml
 └── package.json
@@ -51,7 +49,7 @@ PORT=9000 npm run dev
 
 `npm run dev` 不需要安装任何依赖；它会启动一个小型 Node 服务器，静态托管 `public/`，并把 `/api/*` 交给 `src/index.js` 里的 Worker 处理函数（和线上运行的是同一份代码）。
 
-## 部署到 Cloudflare Workers（推荐，前后端一起）
+## 部署到 Cloudflare Workers（前后端一起）
 
 ```bash
 npm install
@@ -65,20 +63,6 @@ npm run deploy         # 等价于 wrangler deploy
 - 想改 Worker 名字/自定义域名：修改 `wrangler.toml` 里的 `name` 或取消注释 `routes`。
 - 想用 **Workers Builds**（连接 Git 仓库自动部署）：构建命令留空，部署命令填 `npx wrangler deploy`。
 - 免费套餐即可运行（解析推文与转发下载几乎不消耗 CPU 时间）。
-
-## 部署到 GitHub Pages（静态前端 + Worker 后端）
-
-如果想把页面托管在 GitHub Pages：
-
-1. **先按上一节部署好 Worker**，拿到 `https://x-gif.<你的子域>.workers.dev` 这样的地址。
-2. 把本项目推送到 GitHub 仓库（默认分支 `main`）。
-3. 打开仓库 **Settings → Pages → Build and deployment**，Source 选 **GitHub Actions**（只需设置一次）。仓库自带的 `.github/workflows/deploy-pages.yml` 会把 `public/` 发布到 Pages。
-4. 前端如何拿到 Worker 地址：
-   - Pages 构建时，工作流会自动把 `XGIF_API`（当前是 `https://x-gif.hackdeacon.workers.dev`）写入 `index.html` 的 `<meta name="xgif-api">`，所以**开箱即用，无需手动填写**；
-   - 换自己的 Worker：改 `.github/workflows/deploy-pages.yml` 里的 `XGIF_API`，或直接在 `public/index.html` 里改 `<meta name="xgif-api" content="...">`；
-   - 也可以不改，在 Pages 页面顶部提示框里填入 Worker 地址并保存（存在该浏览器的 `localStorage`，会优先生效）。
-
-Worker 的 API 已开启 CORS（`Access-Control-Allow-Origin: *`），所以 Pages 页面可以跨域调用它。工作流还会自动处理项目站点子路径（如 `/x-gif/`）和 `/用户名/推文ID` 干净链接刷新（配合 `public/404.html`）。
 
 ## API
 
