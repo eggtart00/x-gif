@@ -17,6 +17,11 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  # GitHub Pages 是纯静态托管，解析推文由已部署的 Cloudflare Worker 提供。
+  # 如果部署到自己的 Worker，改这里即可。
+  XGIF_API: https://x-gif.hackdeacon.workers.dev
+
 jobs:
   deploy:
     environment:
@@ -28,12 +33,16 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Set asset base path
+      - name: Configure Pages build
         run: |
           REPO="${GITHUB_REPOSITORY#*/}"
-          if [ "$REPO" != "${GITHUB_REPOSITORY%/*}.github.io" ]; then
-            sed -i "s|<base href=\"/\">|<base href=\"/${REPO}/\">|" public/index.html
+          if [ "$REPO" = "${GITHUB_REPOSITORY%/*}.github.io" ]; then
+            BASE="/"
+          else
+            BASE="/${REPO}/"
           fi
+          sed -i "s|<base href=\"/\">|<base href=\"${BASE}\">|" public/index.html public/404.html
+          sed -i "s|<meta name=\"xgif-api\" content=\"\">|<meta name=\"xgif-api\" content=\"${XGIF_API}\">|" public/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

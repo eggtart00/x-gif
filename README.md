@@ -72,12 +72,13 @@ npm run deploy         # 等价于 wrangler deploy
 
 1. **先按上一节部署好 Worker**，拿到 `https://x-gif.<你的子域>.workers.dev` 这样的地址。
 2. 把本项目推送到 GitHub 仓库（默认分支 `main`）。
-3. 打开仓库 **Settings → Pages → Build and deployment**，Source 选 **GitHub Actions**。仓库自带的 `.github/workflows/deploy-pages.yml` 会把 `public/` 发布到 Pages。
-4. 把 Worker 地址告诉前端（二选一）：
-   - 修改 `public/index.html` 里的 `<meta name="xgif-api" content="https://x-gif.xxx.workers.dev">` 后提交推送；或
-   - 直接打开 Pages 页面，在顶部出现的提示框里填入 Worker 地址并保存（会存在该浏览器的 `localStorage` 中）。
+3. 打开仓库 **Settings → Pages → Build and deployment**，Source 选 **GitHub Actions**（只需设置一次）。仓库自带的 `.github/workflows/deploy-pages.yml` 会把 `public/` 发布到 Pages。
+4. 前端如何拿到 Worker 地址：
+   - Pages 构建时，工作流会自动把 `XGIF_API`（当前是 `https://x-gif.hackdeacon.workers.dev`）写入 `index.html` 的 `<meta name="xgif-api">`，所以**开箱即用，无需手动填写**；
+   - 换自己的 Worker：改 `.github/workflows/deploy-pages.yml` 里的 `XGIF_API`，或直接在 `public/index.html` 里改 `<meta name="xgif-api" content="...">`；
+   - 也可以不改，在 Pages 页面顶部提示框里填入 Worker 地址并保存（存在该浏览器的 `localStorage`，会优先生效）。
 
-Worker 的 API 已开启 CORS（`Access-Control-Allow-Origin: *`），所以 Pages 页面可以跨域调用它。
+Worker 的 API 已开启 CORS（`Access-Control-Allow-Origin: *`），所以 Pages 页面可以跨域调用它。工作流还会自动处理项目站点子路径（如 `/x-gif/`）和 `/用户名/推文ID` 干净链接刷新（配合 `public/404.html`）。
 
 ## API
 
