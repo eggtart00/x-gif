@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>X GIF 下载器</title>
+</head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh">
+  <script>
+    // GitHub Pages fallback: /username/tweetid → app root with a short ?url= that
+    // the app immediately normalizes back to /username/tweetid after parsing.
+    (function () {
+      var parts = location.pathname.split("/").filter(Boolean);
+      var id = parts[parts.length - 1] || "";
+      var user = parts[parts.length - 2] || "";
+      var baseParts = parts.slice(0, -2);
+      var base = "/" + (baseParts.length ? baseParts.join("/") + "/" : "");
+      var target = base;
+      if (/^[A-Za-z0-9_]{1,15}$/.test(user) && /^\d{1,25}$/.test(id)) {
+        target += "?url=" + encodeURIComponent(user + "/" + id);
+      }
+      location.replace(target);
+    })();
+  </script>
+</body>
+</html>

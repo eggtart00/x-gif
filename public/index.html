@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>X GIF 下载器</title>
+  <meta name="description" content="粘贴 X（Twitter）推文链接，下载原始 GIF / 视频 MP4，或在浏览器内转成 GIF。">
+  <!-- GitHub Pages 项目站点会在部署工作流中自动改成 /<仓库名>/ -->
+  <base href="/">
+  <!--
+    GitHub Pages 等静态托管时，把下面的 content 改成你的 Cloudflare Worker 地址，例如：
+    <meta name="xgif-api" content="https://x-gif.你的子域.workers.dev">
+    也可以不改，首次打开页面时在页面里填写并保存（保存在浏览器 localStorage）。
+  -->
+  <meta name="xgif-api" content="">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='6' fill='%23000' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M32 14v30m0 0L21 33m11 11l11-11M16 52h32' stroke='%23fff' stroke-width='3' stroke-linecap='square' fill='none'/%3E%3C/svg%3E">
+  <link rel="preload" href="./fonts/D-DIN.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="./fonts/D-DIN-Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="wrap" id="top">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="X GIF 下载器">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <path d="M12 3v13m0 0l-5-5m5 5l5-5M5 20h14"/>
+        </svg>
+        <span>X—GIF</span>
+      </a>
+    </header>
+
+    <main>
+      <section class="hero" id="parse">
+        <div class="hero-copy">
+          <h1 class="display">X GIF<br>DOWNLOADER</h1>
+          <p class="lead">粘贴 X（Twitter）推文链接，下载 GIF / 视频原始 MP4，或在浏览器内转为 GIF。</p>
+        </div>
+
+        <div class="hero-action">
+          <form id="form" class="parse-form" autocomplete="off">
+            <div class="input-shell">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <input id="urlInput" name="url" type="text" inputmode="url" enterkeyhint="go"
+                     placeholder="粘贴推文链接或 ID" spellcheck="false"
+                     autocapitalize="off" autocomplete="off" aria-label="推文链接或 ID">
+              <button id="clearBtn" class="input-clear" type="button" aria-label="清空输入" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+              </button>
+            </div>
+            <button id="submitBtn" class="btn primary submit" type="submit">解析</button>
+          </form>
+
+          <section id="apiBanner" class="banner" hidden>
+            <h2 class="banner-title">需要先连接后端</h2>
+            <p class="banner-text">当前页面托管在静态站点，请填写已部署的 Cloudflare Worker 地址。保存后会记住在这台浏览器里。</p>
+            <div class="banner-row">
+              <div class="input-shell input-shell-sm">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+                </svg>
+                <input id="apiBaseInput" type="url" inputmode="url" placeholder="https://x-gif.你的子域.workers.dev" spellcheck="false" autocapitalize="off" aria-label="Worker 地址">
+              </div>
+              <button id="apiSaveBtn" class="btn primary" type="button">保存</button>
+            </div>
+            <p id="apiBannerMsg" class="banner-msg" hidden></p>
+          </section>
+        </div>
+      </section>
+
+      <section id="status" class="status" role="status" aria-live="polite" hidden></section>
+      <section id="result" class="result" aria-live="polite" hidden></section>
+    </main>
+
+    <footer class="footer">
+      <p>X 上的 GIF 实际以 MP4 保存，下载即原始文件。GIF 转换在浏览器本地完成，仅供个人学习与备份使用。</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
