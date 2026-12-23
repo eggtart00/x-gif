@@ -4,7 +4,7 @@ compatibility_date = "2026-01-01"
 
 # 自定义域名
 routes = [
-  { pattern = "gif.hackimi.cn", custom_domain = true }
+  { pattern = "gif.eggtart.club", custom_domain = true }
 ]
 
 # 静态前端（public/）由 Workers Static Assets 托管：
