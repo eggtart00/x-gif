@@ -109,40 +109,125 @@ function normalizeTweet(raw, id) {
   };
 }
 
+function normalizeFxTweet(tweet, id) {
+  const author = tweet.author || {};
+  const handle = author.screen_name || "x";
+  const mediaAll = Array.isArray(tweet.media?.all)
+    ? tweet.media.all
+    : [
+        ...(Array.isArray(tweet.media?.videos) ? tweet.media.videos : []),
+        ...(Array.isArray(tweet.media?.photos) ? tweet.media.photos : []),
+      ];
+
+  const items = [];
+  for (const m of mediaAll) {
+    if (!m) continue;
+    const width = Number(m.width) || null;
+    const height = Number(m.height) || null;
+    if (m.type === "gif" || m.type === "video") {
+      const formats = Array.isArray(m.formats)
+        ? m.formats
+            .filter((f) => f && typeof f.url === "string" && (!f.container || f.container === "mp4"))
+            .map((f) => ({
+              url: f.url,
+              bitrate: Number(f.bitrate) || 0,
+              contentType: "video/mp4",
+            }))
+            .sort((a, b) => b.bitrate - a.bitrate)
+        : [];
+      const variants = formats.length
+        ? formats
+        : typeof m.url === "string"
+          ? [{ url: m.url, bitrate: 0, contentType: "video/mp4" }]
+          : [];
+      if (!variants.length) continue;
+      items.push({
+        type: m.type === "gif" ? "gif" : "video",
+        thumbnail: m.thumbnail_url || null,
+        width,
+        height,
+        durationMs: Number.isFinite(m.duration) ? Math.round(m.duration * 1000) : null,
+        variants,
+      });
+    } else if (m.type === "photo" && m.url) {
+      items.push({
+        type: "photo",
+        thumbnail: m.url,
+        url: m.url.includes("?") ? m.url : `${m.url}?name=orig`,
+        width,
+        height,
+        variants: [],
+      });
+    }
+  }
+
+  return {
+    tweet: {
+      id: tweet.id || id,
+      url: tweet.url || `https://x.com/${handle}/status/${tweet.id || id}`,
+      text: tweet.text || "",
+      createdAt: tweet.created_at || null,
+      author: {
+        name: author.name || handle,
+        handle,
+        avatar: (author.avatar_url || "").replace("_normal.", "_200x200."),
+        verified: !!author.verification?.verified,
+      },
+    },
+    items,
+  };
+}
+
+async function fetchFxTweet(id) {
+  const res = await fetch(`https://api.fxtwitter.com/status/${id}`, {
+    headers: {
+      "user-agent": UA,
+      accept: "application/json",
+    },
+  });
+  if (res.status === 404) return { notFound: true };
+  if (!res.ok) return { error: `fxtwitter 返回 ${res.status}` };
+  const data = await res.json();
+  if (!data || data.code === 404 || !data.tweet) return { notFound: true };
+  return { data: normalizeFxTweet(data.tweet, id) };
+}
+
 async function handleTweet(url) {
   const raw = url.searchParams.get("url") || url.searchParams.get("id") || "";
   const id = extractTweetId(raw);
   if (!id) return fail(400, "invalid_url", "无法从链接中解析出推文 ID");
 
   const endpoint = `https://cdn.syndication.twimg.com/tweet-result?id=${id}&token=a`;
-  let upstream;
+  let syndicationErr = null;
   try {
-    upstream = await fetch(endpoint, {
+    const upstream = await fetch(endpoint, {
       headers: {
         "user-agent": UA,
         accept: "application/json",
         referer: "https://platform.twitter.com/",
       },
     });
-  } catch (err) {
-    return fail(502, "upstream_error", "请求 X 接口失败，请稍后重试");
-  }
-
-  if (upstream.status === 404) return fail(404, "tweet_not_found", "推文不存在或已被删除");
-  if (!upstream.ok) return fail(502, "upstream_error", `X 接口返回 ${upstream.status}`);
-
-  let data;
-  try {
-    data = await upstream.json();
+    if (upstream.status === 404) return fail(404, "tweet_not_found", "推文不存在或已被删除");
+    if (upstream.ok) {
+      const data = await upstream.json();
+      if (!data || data.__typename === "TweetTombstone" || !data.user || !data.id_str) {
+        return fail(404, "tweet_not_found", "推文不存在、已删除或受保护");
+      }
+      return json(normalizeTweet(data, id), 200);
+    }
+    syndicationErr = `X 接口返回 ${upstream.status}`;
   } catch {
-    return fail(502, "upstream_error", "X 接口返回了无法解析的内容");
+    syndicationErr = "请求 X 接口失败，请稍后重试";
   }
 
-  if (!data || data.__typename === "TweetTombstone" || !data.user || !data.id_str) {
-    return fail(404, "tweet_not_found", "推文不存在、已删除或受保护");
-  }
+  // Fallback to fxtwitter when X's syndication endpoint is unavailable or returns 403.
+  try {
+    const fx = await fetchFxTweet(id);
+    if (fx.notFound) return fail(404, "tweet_not_found", "推文不存在、已删除或受保护");
+    if (fx.data) return json(fx.data, 200);
+  } catch {}
 
-  return json(normalizeTweet(data, id), 200);
+  return fail(502, "upstream_error", syndicationErr || "请求 X 接口失败，请稍后重试");
 }
 
 function sanitizeFilename(name) {
